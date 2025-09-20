@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Cadastro de Usuário</title>
+  <style>
+    body {
+      font-family: "Roboto", sans-serif;
+      background: linear-gradient(135deg, #e3f2fd, #bbdefb, #90caf9);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .form-container {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0px 2px 6px rgba(0,0,0,0.2);
+      width: 500px;
+      padding: 30px;
+    }
+
+    .form-container h1 {
+      text-align: center;
+      color: #1a73e8;
+      margin-bottom: 10px;
+    }
+
+    .form-container p {
+      text-align: center;
+      color: #555;
+      margin-bottom: 25px;
+      font-size: 15px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #202124;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #dadce0;
+      outline: none;
+      font-size: 14px;
+    }
+
+    input:focus, select:focus {
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 2px #e8f0fe;
+    }
+
+    .radio-group, .checkbox-group {
+      display: flex;
+      gap: 15px;
+    }
+
+    .button-group {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 12px 30px;
+      background: #1a73e8;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #1558b0;
+    }
+
+    .error {
+      color: red;
+      font-size: 13px;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <!-- Mensagem de boas-vindas -->
+    <h1>Bem-vindo(a)!</h1>
+    <p>Preencha os dados abaixo para criar sua conta no site.</p>
+
+    <form id="cadastroForm" method="POST" action="/submit_form">
+      
+      <!-- Nome -->
+      <div class="form-group">
+        <label for="nome">Nome Completo:</label>
+        <input type="text" id="nome" name="nome" placeholder="Ex: João da Silva" required>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" placeholder="exemplo@email.com" required>
+      </div>
+
+      <!-- Senha -->
+      <div class="form-group">
+        <label for="senha">Senha:</label>
+        <input type="password" id="senha" name="senha" minlength="8" required>
+      </div>
+
+      <!-- Confirmar Senha -->
+      <div class="form-group">
+        <label for="confirmarSenha">Confirmar Senha:</label>
+        <input type="password" id="confirmarSenha" name="confirmarSenha" required>
+        <div class="error" id="senhaErro"></div>
+      </div>
+
+      <!-- Gênero -->
+      <div class="form-group">
+        <label>Gênero:</label>
+        <div class="radio-group">
+          <label><input type="radio" name="genero" value="masculino" required> Masculino</label>
+          <label><input type="radio" name="genero" value="feminino"> Feminino</label>
+          <label><input type="radio" name="genero" value="outro"> Outro</label>
+        </div>
+      </div>
+
+      <!-- Interesses -->
+      <div class="form-group">
+        <label>Interesses:</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="interesses" value="esportes"> Esportes</label>
+          <label><input type="checkbox" name="interesses" value="musica"> Música</label>
+          <label><input type="checkbox" name="interesses" value="tecnologia"> Tecnologia</label>
+        </div>
+      </div>
+
+      <!-- Arquivo -->
+      <div class="form-group">
+        <label for="foto">Foto de Perfil:</label>
+        <input type="file" id="foto" name="foto" accept="image/*">
+      </div>
+
+      <!-- País -->
+      <div class="form-group">
+        <label for="pais">País de Origem:</label>
+        <select id="pais" name="pais" required>
+          <option value="">Selecione</option>
+          <option value="Brasil">Brasil</option>
+          <option value="Portugal">Portugal</option>
+          <option value="EUA">EUA</option>
+          <option value="Japão">Japão</option>
+        </select>
+      </div>
+
+      <!-- Botão -->
+      <div class="button-group">
+        <button type="submit">Cadastrar</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById("cadastroForm");
+    const senha = document.getElementById("senha");
+    const confirmarSenha = document.getElementById("confirmarSenha");
+    const senhaErro = document.getElementById("senhaErro");
+
+    // Preencher campos com localStorage
+    window.onload = () => {
+      if (localStorage.getItem("formData")) {
+        const data = JSON.parse(localStorage.getItem("formData"));
+        document.getElementById("nome").value = data.nome || "";
+        document.getElementById("email").value = data.email || "";
+        document.getElementById("senha").value = data.senha || "";
+        document.getElementById("confirmarSenha").value = data.confirmarSenha || "";
+        if (data.genero) {
+          document.querySelector(`input[name="genero"][value="${data.genero}"]`).checked = true;
+        }
+        if (data.interesses) {
+          data.interesses.forEach(val => {
+            document.querySelector(`input[name="interesses"][value="${val}"]`).checked = true;
+          });
+        }
+        document.getElementById("pais").value = data.pais || "";
+      }
+    };
+
+    // Verificação senha
+    form.addEventListener("submit", function(event) {
+      if (senha.value !== confirmarSenha.value) {
+        senhaErro.textContent = "As senhas não coincidem!";
+        event.preventDefault();
+        return;
+      }
+      senhaErro.textContent = "";
+
+      // Salvar dados no localStorage
+      const formData = {
+        nome: document.getElementById("nome").value,
+        email: document.getElementById("email").value,
+        senha: senha.value,
+        confirmarSenha: confirmarSenha.value,
+        genero: document.querySelector("input[name='genero']:checked")?.value,
+        interesses: Array.from(document.querySelectorAll("input[name='interesses']:checked")).map(i => i.value),
+        pais: document.getElementById("pais").value,
+      };
+
+      localStorage.setItem("formData", JSON.stringify(formData));
+    });
+  </script>
+</body>
+</html>
